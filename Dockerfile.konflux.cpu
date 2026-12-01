@@ -178,8 +178,9 @@ USER root
 
 ARG VLLM_TGIS_ADAPTER_VERSION="0.9.0.post1"
 
-# Reinstall uv temporarily for adapter installation
-RUN python -m pip install --no-cache-dir uv
+# Reinstall uv and recreate the executable deleted in the parent stage
+RUN python -m pip install --no-cache-dir --force-reinstall uv && \
+    uv --version
 
 # Install the gRPC adapter and remove uv afterward
 RUN --mount=type=cache,target=/root/.cache/uv \

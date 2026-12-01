@@ -129,8 +129,7 @@ install_torch_family() {
 
 install_pyarrow() {
     cd ${CURDIR}
-    uv pip install pyarrow==24.0.0 --extra-index-url "$IBM_DEVPI_URL"
-    
+    pip download --index-url "${IBM_DEVPI_URL}" --only-binary=:all: --no-deps pyarrow==26.0.1 -d ${WHEEL_DIR}
 }
 
 install_numba() {

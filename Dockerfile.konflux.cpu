@@ -141,6 +141,10 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     # vllm wheel should be present in /wheelsdir/ ( at least for ppc64le - and transitive dependencies in uv cache )
     HOME=/root uv pip install /wheelsdir/*.whl --offline
 
+# Remove uv and uvx from the runtime image for fix fips issue
+RUN rm -f /opt/vllm/bin/uv \
+          /opt/vllm/bin/uvx
+
 WORKDIR /home/vllm
 
 # setup non-root user for OpenShift

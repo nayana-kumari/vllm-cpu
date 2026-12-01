@@ -129,35 +129,8 @@ install_torch_family() {
 
 install_pyarrow() {
     cd ${CURDIR}
+    uv pip install pyarrow==24.0.0 --extra-index-url "$IBM_DEVPI_URL"
     
-    # Pin to 23.0.1 — Arrow 24+ removed setup.py in favor of pyproject.toml/meson build
-    export PYARROW_VERSION=${PYARROW_VERSION:-"23.0.1"}
-
-    TEMP_BUILD_DIR=$(mktemp -d)
-    cd ${TEMP_BUILD_DIR}
-
-    : ================== Installing Pyarrow ==================
-    git clone --recursive https://github.com/apache/arrow.git -b apache-arrow-${PYARROW_VERSION}
-    cd arrow/cpp
-    mkdir build && cd build
-    cmake -DCMAKE_BUILD_TYPE=release \
-        -DCMAKE_INSTALL_PREFIX=/usr/local \
-        -DARROW_PYTHON=ON \
-        -DARROW_BUILD_TESTS=OFF \
-        -DARROW_JEMALLOC=ON \
-        -DARROW_BUILD_STATIC="OFF" \
-        -DARROW_PARQUET=ON \
-        ..
-    make install -j ${MAX_JOBS:-$(nproc)}
-    cd ../../python/
-    uv pip install -v -r requirements-wheel-build.txt
-    PYARROW_PARALLEL=${PYARROW_PARALLEL:-$(nproc)} \
-    python setup.py build_ext \
-        --build-type=release --bundle-arrow-cpp \
-        bdist_wheel --dist-dir ${WHEEL_DIR}
-    
-    cd ${CURDIR}
-    rm -rf ${TEMP_BUILD_DIR}
 }
 
 install_numba() {

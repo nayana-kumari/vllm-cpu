@@ -141,6 +141,10 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     # vllm wheel should be present in /wheelsdir/ ( at least for ppc64le - and transitive dependencies in uv cache )
     HOME=/root uv pip install /wheelsdir/*.whl --offline
 
+# Remove uv and uvx from the runtime image for fix fips issue
+RUN rm -f /opt/vllm/bin/uv \
+          /opt/vllm/bin/uvx
+
 WORKDIR /home/vllm
 
 # setup non-root user for OpenShift
@@ -173,9 +177,18 @@ FROM vllm-openai AS vllm-grpc-adapter
 USER root
 
 ARG VLLM_TGIS_ADAPTER_VERSION="0.9.0.post1"
+
+# Reinstall uv and recreate the executable deleted in the parent stage
+RUN python -m pip install --no-cache-dir --force-reinstall uv && \
+    uv --version
+
+# Install the gRPC adapter and remove uv afterward
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=cache,from=builder-base,source=/wheelsdir/,target=/wheelsdir/,ro \
-    HOME=/root uv pip install "$(echo /wheelsdir/vllm*.whl)[tensorizer]" vllm-tgis-adapter==${VLLM_TGIS_ADAPTER_VERSION};
+    HOME=/root uv pip install \
+        "$(echo /wheelsdir/vllm*.whl)[tensorizer]" \
+        "vllm-tgis-adapter==${VLLM_TGIS_ADAPTER_VERSION}" \
+    && rm -f /opt/vllm/bin/uv /opt/vllm/bin/uvx
 
 ENV GRPC_PORT=8033 \
     PORT=8000 \

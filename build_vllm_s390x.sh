@@ -137,6 +137,7 @@ export ENABLE_HEADLESS=1
 uv pip install numpy setuptools wheel "scikit-build<0.19" build
 git clone --recursive https://github.com/opencv/opencv-python.git -b ${OPENCV_VERSION}
 cd opencv-python
+sed -i -E -e 's/"setuptools.+",/"setuptools",/g' pyproject.toml
 echo "scikit-build<0.19" > /tmp/opencv_build_constraints.txt
 uv build --wheel --build-constraint /tmp/opencv_build_constraints.txt --out-dir ${WHEEL_DIR}
 
